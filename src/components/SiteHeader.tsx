@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { User } from "../types";
+import { productCategoryFilters } from "../data/categories";
 import { Icon } from "./Icon";
 
 type SiteHeaderProps = {
@@ -11,13 +12,12 @@ type SiteHeaderProps = {
   onOpenSellerCenter: () => void;
   onOpenStory: () => void;
   onOpenSignIn: () => void;
+  onNavigateShop: () => void;
   onSearchChange: (search: string) => void;
   onSignOut: () => void;
   search: string;
   user: User | null;
 };
-
-const categories = ["All", "Apparel", "Tech", "Collectibles", "Lifestyle"];
 
 export function SiteHeader({
   category,
@@ -28,6 +28,7 @@ export function SiteHeader({
   onOpenSellerCenter,
   onOpenStory,
   onOpenSignIn,
+  onNavigateShop,
   onSearchChange,
   onSignOut,
   search,
@@ -55,10 +56,24 @@ export function SiteHeader({
           <i />
         </a>
         <nav className={mobileOpen ? "nav-links open" : "nav-links"}>
-          <a href="#shop" onClick={closeMobileMenu}>
+          <a
+            href="#shop"
+            onClick={(event) => {
+              event.preventDefault();
+              closeMobileMenu();
+              onNavigateShop();
+            }}
+          >
             New in
           </a>
-          <a href="#shop" onClick={closeMobileMenu}>
+          <a
+            href="#shop"
+            onClick={(event) => {
+              event.preventDefault();
+              closeMobileMenu();
+              onNavigateShop();
+            }}
+          >
             Collection
           </a>
           <a
@@ -97,7 +112,7 @@ export function SiteHeader({
               onChange={(event) => onCategoryChange(event.target.value)}
               aria-label="Product category"
             >
-              {categories.map((item) => (
+              {productCategoryFilters.map((item) => (
                 <option key={item}>{item}</option>
               ))}
             </select>

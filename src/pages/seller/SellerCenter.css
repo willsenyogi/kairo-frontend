@@ -341,6 +341,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 18px;
   padding: 17px 20px;
   border: 1px solid var(--line);
@@ -351,6 +352,50 @@
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.seller-origin-details {
+  min-width: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.seller-origin-edit {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.seller-origin-edit:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.seller-origin-form {
+  display: grid;
+  gap: 15px;
+  margin-top: 14px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  background: white;
+}
+
+.seller-origin-form h2 {
+  margin: 4px 0 0;
+  font: 600 21px "Space Grotesk";
+}
+
+.seller-origin-form .seller-form-footnote {
+  margin: 0;
+}
+
+.seller-origin-form > .primary-btn {
+  justify-self: start;
 }
 
 .seller-status {
@@ -777,6 +822,10 @@
 
   .seller-stats-grid article {
     min-height: 110px;
+  }
+
+  .seller-dashboard-meta > div {
+    flex: 1 1 100%;
   }
 }
 

@@ -45,10 +45,11 @@
 
 .app-shell {
   min-height: 100vh;
-  overflow: hidden;
+  overflow-x: clip;
 }
 .site-header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 20;
   background: rgba(248, 250, 252, 0.92);
   border-bottom: 1px solid var(--line);
@@ -529,6 +530,7 @@
   max-width: 1360px;
   margin: auto;
   padding: 100px 4vw 120px;
+  scroll-margin-top: 110px;
 }
 .section-heading {
   display: flex;
@@ -555,47 +557,57 @@
   font-size: 13px;
   line-height: 1.7;
 }
-.filter-row {
+.catalog-toolbar {
   margin: 45px 0 30px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
   border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
 }
-.filter-pills {
+.category-filter {
   display: flex;
-  gap: 28px;
+  align-items: center;
+  gap: 14px;
 }
-.filter-pills button {
-  position: relative;
-  padding: 0 2px 15px;
-  border: 0;
-  background: none;
+.category-filter > span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.category-filter select {
+  min-width: 240px;
+  max-width: min(360px, 60vw);
+  padding: 11px 38px 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  outline: 0;
+  background: white;
+  color: var(--ink);
+  font-size: 12px;
   cursor: pointer;
 }
-.filter-pills button:after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: transparent;
+.category-filter select:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
-.filter-pills button.active {
-  color: var(--ink);
-}
-.filter-pills button.active:after {
-  background: var(--blue);
-}
-.filter-row > span {
-  padding-bottom: 15px;
+.catalog-result-count {
   color: var(--muted);
   font-size: 10px;
   letter-spacing: 0.13em;
+  white-space: nowrap;
+}
+.catalog-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 48px;
+}
+.catalog-more .primary-btn {
+  min-width: 190px;
+  justify-content: center;
 }
 .product-grid {
   display: grid;
@@ -705,9 +717,14 @@
   color: var(--muted);
   font-style: normal;
 }
+.product-seller-name {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 10px;
+}
 .product-title {
   display: block;
-  margin: 8px 0 12px;
+  margin: 5px 0 12px;
   padding: 0;
   border: 0;
   background: none;
@@ -1070,6 +1087,19 @@ footer > div {
   fill: #ffbd2e;
   stroke: #ffbd2e;
 }
+.detail-review-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font-size: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.detail-review-link:hover {
+  color: var(--ink);
+}
 .detail-price {
   display: block;
   margin: 22px 0;
@@ -1249,6 +1279,52 @@ footer > div {
 }
 .form-grid .wide {
   grid-column: 1 / -1;
+}
+.location-picker {
+  width: 100%;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.location-picker-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.location-picker-field select {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  outline: 0;
+  background: white;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.location-picker-field select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #2463eb15;
+}
+.location-picker-field select:disabled {
+  background: #f5f7fb;
+  color: var(--muted);
+}
+.location-picker-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #b42318;
+  font-size: 10px;
+  line-height: 1.5;
 }
 .payment-options {
   display: grid;
@@ -1688,6 +1764,7 @@ footer > div {
   }
   .catalog {
     padding: 70px 18px 80px;
+    scroll-margin-top: 140px;
   }
   .section-heading {
     align-items: flex-start;
@@ -1696,15 +1773,23 @@ footer > div {
   .section-heading h2 {
     font-size: 39px;
   }
-  .filter-row {
-    overflow: auto;
-    gap: 20px;
+  .catalog-toolbar {
+    margin: 30px 0 24px;
+    align-items: flex-end;
   }
-  .filter-pills {
-    gap: 20px;
+  .category-filter {
+    flex: 1;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
   }
-  .filter-row > span {
-    display: none;
+  .category-filter select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .catalog-result-count {
+    padding-bottom: 12px;
   }
   .product-grid {
     grid-template-columns: 1fr;
@@ -1795,6 +1880,7 @@ footer > div {
     aspect-ratio: 1 / 1.1;
   }
   .form-grid,
+  .location-picker,
   .payment-options {
     grid-template-columns: 1fr;
   }

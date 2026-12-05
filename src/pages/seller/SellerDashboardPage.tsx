@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { SellerProfile, User } from "../../types";
+import type { SellerOrigin, SellerProfile, User } from "../../types";
+import { productCategories } from "../../data/categories";
 import { Icon } from "../../components/Icon";
+import { LocationPicker } from "../../components/LocationPicker";
+import type { LocationSelection } from "../../api/masterLocations";
 import { formatRupiah } from "../../utils/formatRupiah";
 
 type SellerProductPhoto = {
@@ -21,10 +24,10 @@ type SellerListingDraft = {
 
 type SellerDashboardProps = {
   onBackToStore: () => void;
+  onSaveSellerOrigin: (origin: SellerOrigin) => void;
   user: User;
 };
 
-const categories = ["Lifestyle", "Apparel", "Tech", "Collectibles"];
 const maxProductPhotos = 8;
 const maxPhotoSize = 10 * 1024 * 1024;
 
@@ -36,10 +39,43 @@ function sellerStats(seller: SellerProfile | null | undefined) {
   };
 }
 
-export function SellerDashboardPage({ onBackToStore, user }: SellerDashboardProps) {
+function sellerLocationSelection(seller: SellerProfile | null | undefined): LocationSelection {
+  const provinceId = seller?.shipsFromProvinceId ?? null;
+  const shipsFrom = seller?.shipsFrom;
+  const cityId =
+    provinceId === null
+      ? null
+      : typeof shipsFrom === "number"
+        ? shipsFrom
+        : (shipsFrom?.id ?? null);
+
+  return {
+    provinceId,
+    provinceName: seller?.shipsFromProvinceName ?? "",
+    cityId,
+    cityName:
+      seller?.shipsFromCityName ?? (typeof shipsFrom === "object" ? (shipsFrom?.name ?? "") : ""),
+    districtId: null,
+    districtName: "",
+    subdistrictId: null,
+    subdistrictName: "",
+    postalCode: "",
+  };
+}
+
+export function SellerDashboardPage({
+  onBackToStore,
+  onSaveSellerOrigin,
+  user,
+}: SellerDashboardProps) {
   const [listings, setListings] = useState<SellerListingDraft[]>([]);
   const [formOpen, setFormOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [originOpen, setOriginOpen] = useState(false);
+  const [originSelection, setOriginSelection] = useState<LocationSelection>(() =>
+    sellerLocationSelection(user.seller),
+  );
+  const [originError, setOriginError] = useState("");
   const [photos, setPhotos] = useState<SellerProductPhoto[]>([]);
   const [photoError, setPhotoError] = useState("");
   const [photoDropActive, setPhotoDropActive] = useState(false);
@@ -47,6 +83,46 @@ export function SellerDashboardPage({ onBackToStore, user }: SellerDashboardProp
   const photoUrls = useRef(new Set<string>());
 
   const stats = sellerStats(user.seller);
+  const shipsFrom = user.seller?.shipsFrom;
+  const originCityId = typeof shipsFrom === "number" ? shipsFrom : (shipsFrom?.id ?? undefined);
+  const originCityName =
+    user.seller?.shipsFromCityName ||
+    (typeof shipsFrom === "object" ? (shipsFrom?.name ?? "") : "");
+
+  function openOriginEditor() {
+    setOriginSelection(sellerLocationSelection(user.seller));
+    setOriginError("");
+    setOriginOpen((current) => !current);
+  }
+
+  function saveOrigin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setOriginError("");
+    if (
+      originSelection.provinceId === null ||
+      originSelection.cityId === null ||
+      !originSelection.provinceName ||
+      !originSelection.cityName
+    ) {
+      setOriginError("Select a province and city before saving your shipping origin.");
+      return;
+    }
+
+    try {
+      onSaveSellerOrigin({
+        provinceId: originSelection.provinceId,
+        provinceName: originSelection.provinceName,
+        cityId: originSelection.cityId,
+        cityName: originSelection.cityName,
+      });
+      setOriginOpen(false);
+      setNotice(
+        "Seller origin updated in this browser preview. It hasn't been sent to the backend.",
+      );
+    } catch (error) {
+      setOriginError(error instanceof Error ? error.message : "Unable to save the seller origin.");
+    }
+  }
 
   useEffect(
     () => () => {
@@ -195,10 +271,55 @@ export function SellerDashboardPage({ onBackToStore, user }: SellerDashboardProp
             <b>{user.seller?.shopName || "Shop name not provided"}</b>
           </span>
         </div>
+        <div>
+          <span className="seller-account-mark">
+            <Icon name="arrow" size={16} />
+          </span>
+          <span className="seller-origin-details">
+            <small>SHIPPING ORIGIN</small>
+            <b>
+              {originCityName ||
+                (originCityId !== undefined ? `City ID ${originCityId}` : "Origin not set")}
+            </b>
+            {user.seller?.shipsFromProvinceName && (
+              <small>{user.seller.shipsFromProvinceName}</small>
+            )}
+          </span>
+          <button type="button" className="seller-origin-edit" onClick={openOriginEditor}>
+            {originOpen ? "Cancel" : originCityId !== undefined ? "Edit" : "Add"}
+          </button>
+        </div>
         <span className="seller-status">
           <i /> Seller profile
         </span>
       </div>
+
+      {originOpen && (
+        <form className="seller-origin-form" onSubmit={saveOrigin}>
+          <div>
+            <span className="section-kicker">SHOP SHIPPING ORIGIN</span>
+            <h2>Select a city</h2>
+          </div>
+          <LocationPicker
+            depth="city"
+            required
+            value={originSelection}
+            onChange={setOriginSelection}
+          />
+          {originError && (
+            <p className="seller-form-error" role="alert">
+              {originError}
+            </p>
+          )}
+          <p className="seller-form-footnote">
+            This updates your local browser preview. A seller profile write endpoint is not
+            connected yet.
+          </p>
+          <button className="primary-btn" type="submit">
+            Save shipping origin
+          </button>
+        </form>
+      )}
 
       <div className="seller-stats-grid">
         <article>
@@ -260,8 +381,8 @@ export function SellerDashboardPage({ onBackToStore, user }: SellerDashboardProp
               </label>
               <label className="seller-field">
                 CATEGORY
-                <select name="category" required defaultValue={categories[0]}>
-                  {categories.map((category) => (
+                <select name="category" required defaultValue={productCategories[0]}>
+                  {productCategories.map((category) => (
                     <option key={category}>{category}</option>
                   ))}
                 </select>

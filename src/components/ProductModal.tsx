@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Product, ProductReview, ShopProfile } from "../types";
 import { formatRupiah } from "../utils/formatRupiah";
 import { Icon } from "./Icon";
@@ -21,6 +21,15 @@ export function ProductModal({
 }: ProductModalProps) {
   const [image, setImage] = useState(product.image);
   const [quantity, setQuantity] = useState(1);
+  const [reviewsOpen, setReviewsOpen] = useState(true);
+  const reviewsSection = useRef<HTMLDetailsElement>(null);
+
+  function revealReviews() {
+    setReviewsOpen(true);
+    window.requestAnimationFrame(() =>
+      reviewsSection.current?.scrollIntoView({ behavior: "smooth", block: "center" }),
+    );
+  }
 
   return (
     <div className="overlay" onMouseDown={onClose}>
@@ -48,13 +57,15 @@ export function ProductModal({
           </div>
         </div>
         <div className="detail-copy">
-          <span className="section-kicker">{product.category} • KAIRO EDIT</span>
+          <span className="section-kicker">{product.category} • COMMUNITY EDIT</span>
           <h2>{product.name}</h2>
           <div className="detail-rating">
             <span>
               <Icon name="star" size={15} /> {product.rating}
             </span>
-            <u>{product.reviews} customer stories</u>
+            <button type="button" className="detail-review-link" onClick={revealReviews}>
+              {reviews.length ? `Read ${reviews.length} written reviews` : "No written reviews yet"}
+            </button>
           </div>
           <strong className="detail-price">{formatRupiah(product.price)}</strong>
           <p className="detail-description">{product.description}</p>
@@ -104,7 +115,12 @@ export function ProductModal({
           <button className="primary-btn full" onClick={() => add(quantity)}>
             Add to bag — {formatRupiah(product.price * quantity)} <Icon name="arrow" />
           </button>
-          <details className="product-review-section">
+          <details
+            ref={reviewsSection}
+            open={reviewsOpen}
+            onToggle={(event) => setReviewsOpen(event.currentTarget.open)}
+            className="product-review-section"
+          >
             <summary>
               <span>
                 <b>Customer reviews</b>

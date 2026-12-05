@@ -30,6 +30,7 @@ export function ProductCard({ index, onAddToCart, onSelect, product }: ProductCa
             <Icon name="star" size={13} /> {product.rating} <i>({product.reviews})</i>
           </span>
         </div>
+        <div className="product-seller-name">by {product.seller.shopName}</div>
         <button className="product-title" onClick={() => onSelect(product)}>
           {product.name}
         </button>

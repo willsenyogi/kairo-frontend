@@ -3,7 +3,13 @@ import { Icon } from "./Icon";
 import type { Product } from "../types";
 import { formatRupiah } from "../utils/formatRupiah";
 
-export function HeroSection({ onSelectProduct }: { onSelectProduct: (product: Product) => void }) {
+export function HeroSection({
+  onNavigateShop,
+  onSelectProduct,
+}: {
+  onNavigateShop: () => void;
+  onSelectProduct: (product: Product) => void;
+}) {
   const featuredProduct = products[0];
 
   return (
@@ -23,7 +29,14 @@ export function HeroSection({ onSelectProduct }: { onSelectProduct: (product: Pr
           more extraordinary.
         </p>
         <div className="hero-actions">
-          <a href="#shop" className="primary-btn">
+          <a
+            href="#shop"
+            className="primary-btn"
+            onClick={(event) => {
+              event.preventDefault();
+              onNavigateShop();
+            }}
+          >
             Shop the collection <Icon name="arrow" />
           </a>
           <div className="social-proof">

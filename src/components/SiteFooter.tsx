@@ -1,4 +1,9 @@
-export function SiteFooter() {
+type SiteFooterProps = {
+  onNavigateShop: () => void;
+  onOpenStory: () => void;
+};
+
+export function SiteFooter({ onNavigateShop, onOpenStory }: SiteFooterProps) {
   return (
     <footer>
       <a className="logo light" href="#">
@@ -11,8 +16,24 @@ export function SiteFooter() {
         <span>Tokyo • Everywhere</span>
       </p>
       <div>
-        <a href="#shop">Shop</a>
-        <a href="#story">About</a>
+        <a
+          href="#shop"
+          onClick={(event) => {
+            event.preventDefault();
+            onNavigateShop();
+          }}
+        >
+          Shop
+        </a>
+        <a
+          href="#story"
+          onClick={(event) => {
+            event.preventDefault();
+            onOpenStory();
+          }}
+        >
+          About
+        </a>
       </div>
     </footer>
   );

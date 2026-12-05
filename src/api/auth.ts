@@ -38,6 +38,13 @@ function normalizeSeller(value: unknown): SellerProfile | null | undefined {
   const shopName = value.shopName ?? value.ShopName;
   const description = value.description ?? value.Description;
   const shipsFrom = value.shipsFrom ?? value.ShipsFrom;
+  const masterCity = value.masterCity ?? value.MasterCity;
+  const shipsFromCityName =
+    value.shipsFromCityName ??
+    value.ShipsFromCityName ??
+    (isRecord(masterCity) ? (masterCity.name ?? masterCity.Name) : undefined);
+  const shipsFromProvinceId = value.shipsFromProvinceId ?? value.ShipsFromProvinceID;
+  const shipsFromProvinceName = value.shipsFromProvinceName ?? value.ShipsFromProvinceName;
   const reviewsCount = value.reviewsCount ?? value.ReviewsCount;
   const rating = value.rating ?? value.Rating;
   const salesCount = value.salesCount ?? value.SalesCount;
@@ -48,6 +55,9 @@ function normalizeSeller(value: unknown): SellerProfile | null | undefined {
     ...(typeof shopName === "string" ? { shopName } : {}),
     ...(typeof description === "string" ? { description } : {}),
     ...(normalizedShipsFrom !== undefined ? { shipsFrom: normalizedShipsFrom } : {}),
+    ...(typeof shipsFromCityName === "string" ? { shipsFromCityName } : {}),
+    ...(typeof shipsFromProvinceId === "number" ? { shipsFromProvinceId } : {}),
+    ...(typeof shipsFromProvinceName === "string" ? { shipsFromProvinceName } : {}),
     ...(typeof reviewsCount === "number" ? { reviewsCount } : {}),
     ...(typeof rating === "number" ? { rating } : {}),
     ...(typeof salesCount === "number" ? { salesCount } : {}),

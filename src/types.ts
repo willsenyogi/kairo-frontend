@@ -17,6 +17,16 @@ export type AccountAddress = {
   cityId: number;
   cityName: string;
   zipCode: string;
+  provinceId?: number;
+  provinceName?: string;
+  districtId?: number;
+  districtName?: string;
+  subdistrictId?: number;
+  subdistrictName?: string;
+};
+
+export type AccountAddressInput = Omit<AccountAddress, "id" | "userId"> & {
+  id?: number;
 };
 
 export type OrderItem = {
@@ -82,9 +92,19 @@ export type SellerProfile = {
   shopName?: string;
   description?: string;
   shipsFrom?: number | { id?: number; name?: string };
+  shipsFromCityName?: string;
+  shipsFromProvinceId?: number;
+  shipsFromProvinceName?: string;
   reviewsCount?: number;
   rating?: number;
   salesCount?: number;
+};
+
+export type SellerOrigin = {
+  provinceId: number;
+  provinceName: string;
+  cityId: number;
+  cityName: string;
 };
 export type User = {
   id?: number;

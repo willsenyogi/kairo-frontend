@@ -2,22 +2,35 @@ import { useEffect, useMemo, useState } from "react";
 import { AuthModal } from "./components/AuthModal";
 import { BenefitsTicker } from "./components/BenefitsTicker";
 import { CartDrawer } from "./components/CartDrawer";
+import { CurationSection } from "./components/CurationSection";
 import { Checkout } from "./components/Checkout";
 import { Confirmation } from "./components/Confirmation";
 import { HeroSection } from "./components/HeroSection";
 import { Icon } from "./components/Icon";
+import { HeroOfTheWeekSection } from "./components/HeroOfTheWeekSection";
 import { ProductCatalog } from "./components/ProductCatalog";
 import { ProductModal } from "./components/ProductModal";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
+import { SellerInvitationSection } from "./components/SellerInvitationSection";
+import { ShopByCategorySection } from "./components/ShopByCategorySection";
 import { StorySection } from "./components/StorySection";
 import { AccountPage } from "./pages/AccountPage";
 import { SellerCenterPage } from "./pages/seller/SellerCenterPage";
 import { OurStoryPage } from "./pages/OurStoryPage";
 import { SellerShopPage } from "./pages/SellerShopPage";
+import { ProductsPage } from "./pages/ProductsPage";
 import { products } from "./data/products";
 import { sampleProductReviews } from "./data/account";
-import type { AuthMode, CartItem, Product, ProductReview, ShopProfile, User } from "./types";
+import type {
+  AuthMode,
+  CartItem,
+  Product,
+  ProductReview,
+  SellerOrigin,
+  ShopProfile,
+  User,
+} from "./types";
 
 function App() {
   const [category, setCategory] = useState("All");
@@ -32,6 +45,7 @@ function App() {
   const [sellerCenterOpen, setSellerCenterOpen] = useState(false);
   const [storyPageOpen, setStoryPageOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [productsPageOpen, setProductsPageOpen] = useState(false);
   const [shopProfile, setShopProfile] = useState<ShopProfile | null>(null);
   const [productReviews, setProductReviews] = useState<ProductReview[]>(sampleProductReviews);
   const [user, setUser] = useState<User | null>(() => {
@@ -105,6 +119,7 @@ function App() {
 
   function openSellerCenter() {
     setAccountOpen(false);
+    setProductsPageOpen(false);
     setShopProfile(null);
     setStoryPageOpen(false);
     setSellerCenterOpen(true);
@@ -113,6 +128,7 @@ function App() {
 
   function openStoryPage() {
     setAccountOpen(false);
+    setProductsPageOpen(false);
     setShopProfile(null);
     setSellerCenterOpen(false);
     setStoryPageOpen(true);
@@ -121,6 +137,7 @@ function App() {
 
   function openSellerShop(seller: ShopProfile) {
     setAccountOpen(false);
+    setProductsPageOpen(false);
     setSellerCenterOpen(false);
     setStoryPageOpen(false);
     setShopProfile(seller);
@@ -136,6 +153,7 @@ function App() {
     setSellerCenterOpen(false);
     setStoryPageOpen(false);
     setShopProfile(null);
+    setProductsPageOpen(false);
     setAccountOpen(true);
     window.scrollTo(0, 0);
   }
@@ -149,6 +167,29 @@ function App() {
       console.error("Unable to save account details.", error);
       throw new Error("We couldn't save your account details in this browser.");
     }
+    setUser(updatedUser);
+  }
+
+  function saveSellerOrigin(origin: SellerOrigin) {
+    if (!user?.seller) throw new Error("Sign in with a seller account to update the shop origin.");
+    const updatedUser: User = {
+      ...user,
+      seller: {
+        ...user.seller,
+        shipsFrom: origin.cityId,
+        shipsFromCityName: origin.cityName,
+        shipsFromProvinceId: origin.provinceId,
+        shipsFromProvinceName: origin.provinceName,
+      },
+    };
+
+    try {
+      localStorage.setItem("kairo-user", JSON.stringify(updatedUser));
+    } catch (error) {
+      console.error("Unable to save seller origin.", error);
+      throw new Error("We couldn't save the seller origin in this browser.");
+    }
+
     setUser(updatedUser);
   }
 
@@ -174,7 +215,30 @@ function App() {
     setSellerCenterOpen(false);
     setStoryPageOpen(false);
     setShopProfile(null);
+    setProductsPageOpen(false);
     window.scrollTo(0, 0);
+  }
+
+  function openProductsPage() {
+    setAccountOpen(false);
+    setSellerCenterOpen(false);
+    setStoryPageOpen(false);
+    setShopProfile(null);
+    setCategory("All");
+    setSearch("");
+    setProductsPageOpen(true);
+    window.scrollTo(0, 0);
+  }
+
+  function navigateToShop() {
+    setAccountOpen(false);
+    setSellerCenterOpen(false);
+    setStoryPageOpen(false);
+    setShopProfile(null);
+    setProductsPageOpen(false);
+    window.requestAnimationFrame(() => {
+      document.getElementById("shop")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   return (
@@ -188,6 +252,7 @@ function App() {
         onOpenSellerCenter={openSellerCenter}
         onOpenStory={openStoryPage}
         onOpenSignIn={() => setAuthOpen(true)}
+        onNavigateShop={navigateToShop}
         onSearchChange={setSearch}
         onSignOut={signOut}
         search={search}
@@ -208,6 +273,7 @@ function App() {
             user={user}
             onBackToStore={backToStore}
             onOpenSignIn={() => setAuthOpen(true)}
+            onSaveSellerOrigin={saveSellerOrigin}
           />
         ) : storyPageOpen ? (
           <OurStoryPage onBackToStore={backToStore} onOpenSellerCenter={openSellerCenter} />
@@ -219,10 +285,28 @@ function App() {
             onBackToStore={backToStore}
             onSelectProduct={setSelected}
           />
+        ) : productsPageOpen ? (
+          <ProductsPage
+            onAddToCart={addToCart}
+            onBackToStore={backToStore}
+            onClearFilters={() => {
+              setSearch("");
+              setCategory("All");
+            }}
+            onSelectProduct={setSelected}
+            products={filteredProducts}
+          />
         ) : (
           <>
-            <HeroSection onSelectProduct={setSelected} />
+            <HeroSection onNavigateShop={navigateToShop} onSelectProduct={setSelected} />
             <BenefitsTicker />
+            <ShopByCategorySection
+              onSelectCategory={(selectedCategory) => {
+                setCategory(selectedCategory);
+                setSearch("");
+                navigateToShop();
+              }}
+            />
             <ProductCatalog
               category={category}
               filteredProducts={filteredProducts}
@@ -233,12 +317,16 @@ function App() {
                 setCategory("All");
               }}
               onSelectProduct={setSelected}
+              onViewAllProducts={openProductsPage}
             />
+            <HeroOfTheWeekSection onOpenShop={openSellerShop} />
+            <CurationSection />
             <StorySection onReadStory={openStoryPage} />
+            <SellerInvitationSection onOpenSellerCenter={openSellerCenter} />
           </>
         )}
       </main>
-      <SiteFooter />
+      <SiteFooter onNavigateShop={navigateToShop} onOpenStory={openStoryPage} />
 
       {cartOpen && (
         <CartDrawer

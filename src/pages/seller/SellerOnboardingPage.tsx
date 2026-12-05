@@ -1,11 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "../../types";
 import { Icon } from "../../components/Icon";
+import { LocationPicker } from "../../components/LocationPicker";
+import type { LocationSelection } from "../../api/masterLocations";
 
 type SellerDraft = {
   shopName: string;
   description: string;
   shipsFrom: string;
+  shipsFromProvinceId: number | null;
+  shipsFromCityId: number | null;
 };
 
 type SellerOnboardingProps = {
@@ -21,6 +25,8 @@ export function SellerOnboardingPage({ onBackToStore, onOpenSignIn, user }: Sell
     shopName: "",
     description: "",
     shipsFrom: "",
+    shipsFromProvinceId: null,
+    shipsFromCityId: null,
   });
   const [message, setMessage] = useState("");
   const [storageError, setStorageError] = useState("");
@@ -47,7 +53,22 @@ export function SellerOnboardingPage({ onBackToStore, onOpenSignIn, user }: Sell
         throw new Error("Saved seller draft has an invalid shop name.");
       }
 
-      setDraft({ shopName, description: parsed.description, shipsFrom: parsed.shipsFrom });
+      const provinceId = "shipsFromProvinceId" in parsed ? parsed.shipsFromProvinceId : null;
+      const cityId = "shipsFromCityId" in parsed ? parsed.shipsFromCityId : null;
+      if (
+        (provinceId !== null && typeof provinceId !== "number") ||
+        (cityId !== null && typeof cityId !== "number")
+      ) {
+        throw new Error("Saved seller draft has invalid location data.");
+      }
+
+      setDraft({
+        shopName,
+        description: parsed.description,
+        shipsFrom: parsed.shipsFrom,
+        shipsFromProvinceId: provinceId,
+        shipsFromCityId: cityId,
+      });
       setMessage("Your saved draft has been restored.");
     } catch (error) {
       console.error("Unable to load seller onboarding draft.", error);
@@ -157,22 +178,40 @@ export function SellerOnboardingPage({ onBackToStore, onOpenSignIn, user }: Sell
             <small>{draft.description.length}/1000 characters</small>
           </label>
 
-          <label className="seller-field">
-            WHERE DO YOU SHIP FROM?
-            <input
-              value={draft.shipsFrom}
-              onChange={(event) => {
-                setDraft((current) => ({ ...current, shipsFrom: event.target.value }));
+          <div className="seller-field">
+            <span>WHERE DO YOU SHIP FROM?</span>
+            {draft.shipsFrom && draft.shipsFromCityId === null && (
+              <small>
+                Previous draft origin: {draft.shipsFrom}. Choose its location from the master data
+                list to continue.
+              </small>
+            )}
+            <LocationPicker
+              depth="city"
+              required
+              value={{
+                provinceId: draft.shipsFromProvinceId,
+                provinceName: "",
+                cityId: draft.shipsFromCityId,
+                cityName: draft.shipsFromCityId === null ? "" : draft.shipsFrom,
+                districtId: null,
+                districtName: "",
+                subdistrictId: null,
+                subdistrictName: "",
+                postalCode: "",
+              }}
+              onChange={(location: LocationSelection) => {
+                setDraft((current) => ({
+                  ...current,
+                  shipsFrom: location.cityName,
+                  shipsFromProvinceId: location.provinceId,
+                  shipsFromCityId: location.cityId,
+                }));
                 setMessage("");
               }}
-              required
-              placeholder="City, province"
             />
-            <small>
-              Your seller profile uses a shipping city. City selection will be connected when the
-              seller API is available.
-            </small>
-          </label>
+            <small>The selected city is saved as the seller's shipping origin.</small>
+          </div>
 
           {storageError && (
             <p className="seller-form-error" role="alert">
@@ -224,7 +263,7 @@ export function SellerOnboardingPage({ onBackToStore, onOpenSignIn, user }: Sell
             <span>✦</span>
             <p>
               Your profile is designed around the seller model: a shop description and the city you
-              ship from.
+              ship from, selected from the backend location data.
             </p>
           </div>
         </aside>

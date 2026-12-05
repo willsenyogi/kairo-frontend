@@ -1,0 +1,70 @@
+.products-page {
+  padding: 34px 5vw 100px;
+  scroll-margin-top: 110px;
+}
+
+.products-page-container {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.products-page-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.products-page-back svg {
+  transform: rotate(180deg);
+}
+
+.products-page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 34px;
+  padding: 62px 0 30px;
+  border-bottom: 1px solid var(--line);
+}
+
+.products-page-heading h1 {
+  margin: 10px 0 12px;
+  font: 700 clamp(38px, 5vw, 64px) / 1.05 "Space Grotesk";
+  letter-spacing: -0.07em;
+}
+
+.products-page-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.products-page-count {
+  padding-bottom: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .products-page {
+    padding: 28px 18px 80px;
+  }
+
+  .products-page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    padding: 42px 0 24px;
+  }
+}

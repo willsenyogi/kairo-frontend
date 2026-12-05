@@ -1,11 +1,12 @@
 import "./SellerCenter.css";
-import type { User } from "../../types";
+import type { SellerOrigin, User } from "../../types";
 import { SellerDashboardPage } from "./SellerDashboardPage";
 import { SellerOnboardingPage } from "./SellerOnboardingPage";
 
 type SellerCenterPageProps = {
   onBackToStore: () => void;
   onOpenSignIn: () => void;
+  onSaveSellerOrigin: (origin: SellerOrigin) => void;
   user: User | null;
 };
 
@@ -15,9 +16,20 @@ function isSeller(user: User | null) {
   return role === "2" || role === "seller" || Boolean(user.seller);
 }
 
-export function SellerCenterPage({ onBackToStore, onOpenSignIn, user }: SellerCenterPageProps) {
+export function SellerCenterPage({
+  onBackToStore,
+  onOpenSignIn,
+  onSaveSellerOrigin,
+  user,
+}: SellerCenterPageProps) {
   if (user && isSeller(user)) {
-    return <SellerDashboardPage user={user} onBackToStore={onBackToStore} />;
+    return (
+      <SellerDashboardPage
+        user={user}
+        onBackToStore={onBackToStore}
+        onSaveSellerOrigin={onSaveSellerOrigin}
+      />
+    );
   }
 
   return (

@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { LocationPicker } from "./LocationPicker";
+import type { LocationSelection } from "../api/masterLocations";
 import type { CartItem } from "../types";
 import { formatRupiah } from "../utils/formatRupiah";
 import { Icon } from "./Icon";
@@ -12,6 +14,17 @@ type CheckoutProps = {
 
 export function Checkout({ cart, onClose, onConfirm, subtotal }: CheckoutProps) {
   const [payment, setPayment] = useState("card");
+  const [location, setLocation] = useState<LocationSelection>({
+    provinceId: null,
+    provinceName: "",
+    cityId: null,
+    cityName: "",
+    districtId: null,
+    districtName: "",
+    subdistrictId: null,
+    subdistrictName: "",
+    postalCode: "",
+  });
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,26 +58,7 @@ export function Checkout({ cart, onClose, onConfirm, subtotal }: CheckoutProps) 
                 Street address
                 <input required placeholder="Street and building" />
               </label>
-              <label>
-                Province
-                <input required placeholder="Province" />
-              </label>
-              <label>
-                City
-                <input required placeholder="City" />
-              </label>
-              <label>
-                District
-                <input required placeholder="District" />
-              </label>
-              <label>
-                Subdistrict
-                <input required placeholder="Subdistrict" />
-              </label>
-              <label>
-                Postal code
-                <input required placeholder="00000" />
-              </label>
+              <LocationPicker depth="postal" required value={location} onChange={setLocation} />
               <label>
                 Phone
                 <input required type="tel" placeholder="+62" />
