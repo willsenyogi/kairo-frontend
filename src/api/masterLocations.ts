@@ -1,3 +1,5 @@
+import { getMasterData, isRecord } from "./masterData";
+
 export type LocationOption = {
   id: number;
   code: string;
@@ -32,34 +34,6 @@ export type LocationSelection = {
   subdistrictName: string;
   postalCode: string;
 };
-
-type ApiRecord = Record<string, unknown>;
-
-const apiBaseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
-
-function isRecord(value: unknown): value is ApiRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-async function getMasterData(path: string): Promise<unknown[]> {
-  if (!apiBaseUrl) {
-    throw new Error("API URL is not configured. Set VITE_API_URL to load location data.");
-  }
-
-  const response = await fetch(`${apiBaseUrl}${path}`);
-  const result: unknown = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    const message = isRecord(result) && typeof result.message === "string" ? result.message : "";
-    throw new Error(message || "We couldn't load location data. Please try again.");
-  }
-
-  if (!isRecord(result) || !Array.isArray(result.data)) {
-    throw new Error("The server returned an invalid location response.");
-  }
-
-  return result.data;
-}
 
 function parseLocationOptions(data: unknown[]): LocationOption[] {
   return data.map((item) => {

@@ -1,10 +1,13 @@
 import { useState } from "react";
 import type { User } from "../types";
-import { productCategoryFilters } from "../data/categories";
+import type { MasterCategory } from "../api/masterCategories";
+import { ALL_CATEGORIES_FILTER } from "../data/categories";
 import { Icon } from "./Icon";
 
 type SiteHeaderProps = {
   category: string;
+  categories: MasterCategory[];
+  categoriesLoading: boolean;
   cartCount: number;
   onCategoryChange: (category: string) => void;
   onOpenCart: () => void;
@@ -21,6 +24,8 @@ type SiteHeaderProps = {
 
 export function SiteHeader({
   category,
+  categories,
+  categoriesLoading,
   cartCount,
   onCategoryChange,
   onOpenCart,
@@ -112,8 +117,16 @@ export function SiteHeader({
               onChange={(event) => onCategoryChange(event.target.value)}
               aria-label="Product category"
             >
-              {productCategoryFilters.map((item) => (
-                <option key={item}>{item}</option>
+              <option value={ALL_CATEGORIES_FILTER}>All</option>
+              {categoriesLoading && categories.length === 0 && (
+                <option value="" disabled>
+                  Loading categories...
+                </option>
+              )}
+              {categories.map((item) => (
+                <option key={item.id} value={item.name}>
+                  {item.name}
+                </option>
               ))}
             </select>
           </div>

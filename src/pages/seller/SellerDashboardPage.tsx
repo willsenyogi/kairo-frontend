@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { SellerOrigin, SellerProfile, User } from "../../types";
-import { productCategories } from "../../data/categories";
+import type { MasterCategory } from "../../api/masterCategories";
 import { Icon } from "../../components/Icon";
 import { LocationPicker } from "../../components/LocationPicker";
 import type { LocationSelection } from "../../api/masterLocations";
@@ -25,6 +25,8 @@ type SellerListingDraft = {
 type SellerDashboardProps = {
   onBackToStore: () => void;
   onSaveSellerOrigin: (origin: SellerOrigin) => void;
+  categories: MasterCategory[];
+  categoriesLoading: boolean;
   user: User;
 };
 
@@ -66,11 +68,14 @@ function sellerLocationSelection(seller: SellerProfile | null | undefined): Loca
 export function SellerDashboardPage({
   onBackToStore,
   onSaveSellerOrigin,
+  categories,
+  categoriesLoading,
   user,
 }: SellerDashboardProps) {
   const [listings, setListings] = useState<SellerListingDraft[]>([]);
   const [formOpen, setFormOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
   const [originOpen, setOriginOpen] = useState(false);
   const [originSelection, setOriginSelection] = useState<LocationSelection>(() =>
     sellerLocationSelection(user.seller),
@@ -88,6 +93,12 @@ export function SellerDashboardPage({
   const originCityName =
     user.seller?.shipsFromCityName ||
     (typeof shipsFrom === "object" ? (shipsFrom?.name ?? "") : "");
+
+  useEffect(() => {
+    if (!selectedCategory && categories.length > 0) {
+      setSelectedCategory(categories[0].name);
+    }
+  }, [categories, selectedCategory]);
 
   function openOriginEditor() {
     setOriginSelection(sellerLocationSelection(user.seller));
@@ -193,6 +204,10 @@ export function SellerDashboardPage({
 
   function addListing(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!selectedCategory) {
+      setNotice("Product categories are unavailable. Try again after they load.");
+      return;
+    }
     if (!photos.length) {
       setPhotoError("Add at least one product photo before creating this draft.");
       return;
@@ -202,7 +217,7 @@ export function SellerDashboardPage({
     const listing: SellerListingDraft = {
       id: Date.now(),
       name: String(formData.get("name")),
-      category: String(formData.get("category")),
+      category: selectedCategory,
       price: Number(formData.get("price")),
       stock: Number(formData.get("stock")),
       description: String(formData.get("description")),
@@ -381,10 +396,24 @@ export function SellerDashboardPage({
               </label>
               <label className="seller-field">
                 CATEGORY
-                <select name="category" required defaultValue={productCategories[0]}>
-                  {productCategories.map((category) => (
-                    <option key={category}>{category}</option>
-                  ))}
+                <select
+                  name="category"
+                  required
+                  value={selectedCategory}
+                  disabled={categoriesLoading || categories.length === 0}
+                  onChange={(event) => setSelectedCategory(event.target.value)}
+                >
+                  {categoriesLoading || categories.length === 0 ? (
+                    <option value="">
+                      {categoriesLoading ? "Loading categories..." : "No categories available"}
+                    </option>
+                  ) : (
+                    categories.map((category) => (
+                      <option key={category.id} value={category.name}>
+                        {category.name}
+                      </option>
+                    ))
+                  )}
                 </select>
               </label>
               <label className="seller-field">

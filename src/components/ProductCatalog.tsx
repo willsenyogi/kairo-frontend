@@ -1,10 +1,13 @@
 import type { Product } from "../types";
-import { productCategoryFilters } from "../data/categories";
+import type { MasterCategory } from "../api/masterCategories";
+import { ALL_CATEGORIES_FILTER } from "../data/categories";
 import { Icon } from "./Icon";
 import { ProductCard } from "./ProductCard";
 
 type ProductCatalogProps = {
   category: string;
+  categories: MasterCategory[];
+  categoriesLoading: boolean;
   filteredProducts: Product[];
   onAddToCart: (product: Product) => void;
   onCategoryChange: (category: string) => void;
@@ -15,6 +18,8 @@ type ProductCatalogProps = {
 
 export function ProductCatalog({
   category,
+  categories,
+  categoriesLoading,
   filteredProducts,
   onAddToCart,
   onCategoryChange,
@@ -39,9 +44,15 @@ export function ProductCatalog({
             onChange={(event) => onCategoryChange(event.target.value)}
             aria-label="Filter products by category"
           >
-            {productCategoryFilters.map((item) => (
-              <option key={item} value={item}>
-                {item === "All" ? "All categories" : item}
+            <option value={ALL_CATEGORIES_FILTER}>All categories</option>
+            {categoriesLoading && categories.length === 0 && (
+              <option value="" disabled>
+                Loading categories...
+              </option>
+            )}
+            {categories.map((item) => (
+              <option key={item.id} value={item.name}>
+                {item.name}
               </option>
             ))}
           </select>

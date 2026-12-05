@@ -22,6 +22,8 @@ import { SellerShopPage } from "./pages/SellerShopPage";
 import { ProductsPage } from "./pages/ProductsPage";
 import { products } from "./data/products";
 import { sampleProductReviews } from "./data/account";
+import { getMasterCategories, type MasterCategory } from "./api/masterCategories";
+import { ALL_CATEGORIES_FILTER } from "./data/categories";
 import type {
   AuthMode,
   CartItem,
@@ -33,7 +35,10 @@ import type {
 } from "./types";
 
 function App() {
-  const [category, setCategory] = useState("All");
+  const [category, setCategory] = useState(ALL_CATEGORIES_FILTER);
+  const [categories, setCategories] = useState<MasterCategory[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoriesError, setCategoriesError] = useState("");
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -61,7 +66,7 @@ function App() {
     () =>
       products.filter(
         (product) =>
-          (category === "All" || product.category === category) &&
+          (category === ALL_CATEGORIES_FILTER || product.category === category) &&
           product.name.toLowerCase().includes(search.toLowerCase()),
       ),
     [category, search],
@@ -75,6 +80,29 @@ function App() {
     const timer = window.setTimeout(() => setToast(""), 2600);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  useEffect(() => {
+    let active = true;
+    getMasterCategories()
+      .then((loadedCategories) => {
+        if (active) setCategories(loadedCategories);
+      })
+      .catch((error: unknown) => {
+        console.error("Unable to load product categories.", error);
+        if (active) {
+          setCategoriesError(
+            error instanceof Error ? error.message : "Unable to load product categories.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setCategoriesLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function addToCart(product: Product, quantity = 1) {
     setCart((current) => {
@@ -224,7 +252,7 @@ function App() {
     setSellerCenterOpen(false);
     setStoryPageOpen(false);
     setShopProfile(null);
-    setCategory("All");
+    setCategory(ALL_CATEGORIES_FILTER);
     setSearch("");
     setProductsPageOpen(true);
     window.scrollTo(0, 0);
@@ -245,6 +273,8 @@ function App() {
     <div className="app-shell">
       <SiteHeader
         category={category}
+        categories={categories}
+        categoriesLoading={categoriesLoading}
         cartCount={cartCount}
         onCategoryChange={setCategory}
         onOpenCart={() => setCartOpen(true)}
@@ -258,6 +288,11 @@ function App() {
         search={search}
         user={user}
       />
+      {categoriesError && (
+        <p className="master-data-error" role="alert">
+          Product categories could not be loaded: {categoriesError}
+        </p>
+      )}
       <main>
         {accountOpen && user ? (
           <AccountPage
@@ -274,6 +309,8 @@ function App() {
             onBackToStore={backToStore}
             onOpenSignIn={() => setAuthOpen(true)}
             onSaveSellerOrigin={saveSellerOrigin}
+            categories={categories}
+            categoriesLoading={categoriesLoading}
           />
         ) : storyPageOpen ? (
           <OurStoryPage onBackToStore={backToStore} onOpenSellerCenter={openSellerCenter} />
@@ -291,7 +328,7 @@ function App() {
             onBackToStore={backToStore}
             onClearFilters={() => {
               setSearch("");
-              setCategory("All");
+              setCategory(ALL_CATEGORIES_FILTER);
             }}
             onSelectProduct={setSelected}
             products={filteredProducts}
@@ -309,12 +346,14 @@ function App() {
             />
             <ProductCatalog
               category={category}
+              categories={categories}
+              categoriesLoading={categoriesLoading}
               filteredProducts={filteredProducts}
               onAddToCart={addToCart}
               onCategoryChange={setCategory}
               onClearFilters={() => {
                 setSearch("");
-                setCategory("All");
+                setCategory(ALL_CATEGORIES_FILTER);
               }}
               onSelectProduct={setSelected}
               onViewAllProducts={openProductsPage}
