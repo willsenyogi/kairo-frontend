@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type { AuthMode, User } from "../types";
+import { authenticateUser } from "../api/auth";
 import { Icon } from "./Icon";
-
-const apiBaseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
 
 type AuthModalProps = {
   mode: AuthMode;
@@ -21,52 +20,14 @@ export function AuthModal({ mode, onClose, onSuccess, setMode }: AuthModalProps)
     setError("");
     const data = new FormData(event.currentTarget);
     const payload = Object.fromEntries(data.entries()) as Record<string, string>;
-    const endpoint =
-      mode === "register"
-        ? `${apiBaseUrl}/auth/users/new-user/register`
-        : `${apiBaseUrl}/auth/users/login/validate-creds`;
 
     try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          mode === "register"
-            ? { name: payload.name, email: payload.email, password: payload.password }
-            : { email: payload.email, password: payload.password },
-        ),
+      const user = await authenticateUser(mode, {
+        email: payload.email,
+        password: payload.password,
+        ...(mode === "register" ? { name: payload.name } : {}),
       });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(result.message || result.error || "We couldn’t complete that request.");
-      }
-      const returned = result.user || result.data || result;
-      const role = returned.role ?? returned.Role;
-      const sellerData = returned.seller ?? returned.Seller;
-      const id = returned.id ?? returned.ID;
-      const avatarUrl = returned.avatarUrl ?? returned.AvatarURL;
-      const createdAt = returned.createdAt ?? returned.CreatedAt;
-      const seller =
-        sellerData && typeof sellerData === "object"
-          ? {
-              id: sellerData.id ?? sellerData.ID,
-              shopName: sellerData.shopName ?? sellerData.ShopName,
-              description: sellerData.description ?? sellerData.Description,
-              shipsFrom: sellerData.shipsFrom ?? sellerData.ShipsFrom,
-              reviewsCount: sellerData.reviewsCount ?? sellerData.ReviewsCount,
-              rating: sellerData.rating ?? sellerData.Rating,
-              salesCount: sellerData.salesCount ?? sellerData.SalesCount,
-            }
-          : sellerData;
-      onSuccess({
-        name: returned.name || returned.Name || payload.name || payload.email.split("@")[0],
-        email: returned.email || returned.Email || payload.email,
-        ...(typeof id === "number" ? { id } : {}),
-        ...(typeof avatarUrl === "string" ? { avatarUrl } : {}),
-        ...(typeof createdAt === "string" ? { createdAt } : {}),
-        ...(role !== undefined ? { role } : {}),
-        ...(seller !== undefined ? { seller } : {}),
-      });
+      onSuccess(user);
     } catch (caught) {
       setError(
         caught instanceof Error ? caught.message : "Network error. Is the local API running?",
