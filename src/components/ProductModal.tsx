@@ -1,0 +1,102 @@
+import { useState } from "react";
+import type { Product } from "../types";
+import { Icon } from "./Icon";
+
+type ProductModalProps = {
+  add: (quantity: number) => void;
+  onClose: () => void;
+  product: Product;
+};
+
+export function ProductModal({ add, onClose, product }: ProductModalProps) {
+  const [image, setImage] = useState(product.image);
+  const [quantity, setQuantity] = useState(1);
+
+  return (
+    <div className="overlay" onMouseDown={onClose}>
+      <div className="product-modal" onMouseDown={(event) => event.stopPropagation()}>
+        <button className="modal-close" onClick={onClose} aria-label="Close product details">
+          <Icon name="close" />
+        </button>
+        <div className="detail-gallery">
+          <img src={image} alt={product.name} />
+          <div className="thumbnails">
+            <button
+              className={image === product.image ? "active" : ""}
+              onClick={() => setImage(product.image)}
+              aria-label="Show primary product image"
+            >
+              <img src={product.image} alt="" />
+            </button>
+            <button
+              className={image === product.altImage ? "active" : ""}
+              onClick={() => setImage(product.altImage)}
+              aria-label="Show alternate product image"
+            >
+              <img src={product.altImage} alt="" />
+            </button>
+          </div>
+        </div>
+        <div className="detail-copy">
+          <span className="section-kicker">{product.category} • KAIRO EDIT</span>
+          <h2>{product.name}</h2>
+          <div className="detail-rating">
+            <span>
+              <Icon name="star" size={15} /> {product.rating}
+            </span>
+            <u>{product.reviews} customer stories</u>
+          </div>
+          <strong className="detail-price">${product.price}</strong>
+          <p className="detail-description">{product.description}</p>
+          <div className="seller-badge">
+            <span>東</span>
+            <p>
+              <small>MADE &amp; SOLD BY</small>
+              <b>Kairo Studio • Tokyo, JP</b>
+            </p>
+          </div>
+          <div className="in-stock">
+            <i /> In stock — ready to ship
+          </div>
+          <div className="detail-options">
+            <label>
+              COLOR
+              <select>
+                <option>Cloud / Cobalt</option>
+                <option>Midnight</option>
+              </select>
+            </label>
+            <label>
+              QUANTITY
+              <div className="qty-control large">
+                <button
+                  onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+                  aria-label="Decrease quantity"
+                >
+                  <Icon name="minus" size={15} />
+                </button>
+                <span>{quantity}</span>
+                <button
+                  onClick={() => setQuantity((current) => current + 1)}
+                  aria-label="Increase quantity"
+                >
+                  <Icon name="plus" size={15} />
+                </button>
+              </div>
+            </label>
+          </div>
+          <button className="primary-btn full" onClick={() => add(quantity)}>
+            Add to bag — ${(product.price * quantity).toFixed(2)} <Icon name="arrow" />
+          </button>
+          <div className="review-bubble">
+            <span>“</span>
+            <p>
+              Beautifully made and even better in person. It has become part of my everyday routine.
+              <small>— Mina K. · Verified buyer</small>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
