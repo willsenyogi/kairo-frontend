@@ -11,8 +11,11 @@ import { ProductModal } from "./components/ProductModal";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
 import { StorySection } from "./components/StorySection";
+import { SellerCenterPage } from "./pages/seller/SellerCenterPage";
+import { OurStoryPage } from "./pages/OurStoryPage";
+import { SellerShopPage } from "./pages/SellerShopPage";
 import { products } from "./data/products";
-import type { AuthMode, CartItem, Product, User } from "./types";
+import type { AuthMode, CartItem, Product, ShopProfile, User } from "./types";
 
 function App() {
   const [category, setCategory] = useState("All");
@@ -24,6 +27,9 @@ function App() {
   const [confirmed, setConfirmed] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
+  const [sellerCenterOpen, setSellerCenterOpen] = useState(false);
+  const [storyPageOpen, setStoryPageOpen] = useState(false);
+  const [shopProfile, setShopProfile] = useState<ShopProfile | null>(null);
   const [user, setUser] = useState<User | null>(() => {
     try {
       return JSON.parse(localStorage.getItem("kairo-user") || "null");
@@ -91,6 +97,35 @@ function App() {
     setToast(`Welcome to KAIRO, ${newUser.name.split(" ")[0]}!`);
   }
 
+  function openSellerCenter() {
+    setShopProfile(null);
+    setStoryPageOpen(false);
+    setSellerCenterOpen(true);
+    window.scrollTo(0, 0);
+  }
+
+  function openStoryPage() {
+    setShopProfile(null);
+    setSellerCenterOpen(false);
+    setStoryPageOpen(true);
+    window.scrollTo(0, 0);
+  }
+
+  function openSellerShop(seller: ShopProfile) {
+    setSellerCenterOpen(false);
+    setStoryPageOpen(false);
+    setShopProfile(seller);
+    setSelected(null);
+    window.scrollTo(0, 0);
+  }
+
+  function backToStore() {
+    setSellerCenterOpen(false);
+    setStoryPageOpen(false);
+    setShopProfile(null);
+    window.scrollTo(0, 0);
+  }
+
   return (
     <div className="app-shell">
       <SiteHeader
@@ -98,6 +133,8 @@ function App() {
         cartCount={cartCount}
         onCategoryChange={setCategory}
         onOpenCart={() => setCartOpen(true)}
+        onOpenSellerCenter={openSellerCenter}
+        onOpenStory={openStoryPage}
         onOpenSignIn={() => setAuthOpen(true)}
         onSearchChange={setSearch}
         onSignOut={signOut}
@@ -105,20 +142,40 @@ function App() {
         user={user}
       />
       <main>
-        <HeroSection onSelectProduct={setSelected} />
-        <BenefitsTicker />
-        <ProductCatalog
-          category={category}
-          filteredProducts={filteredProducts}
-          onAddToCart={addToCart}
-          onCategoryChange={setCategory}
-          onClearFilters={() => {
-            setSearch("");
-            setCategory("All");
-          }}
-          onSelectProduct={setSelected}
-        />
-        <StorySection />
+        {sellerCenterOpen ? (
+          <SellerCenterPage
+            user={user}
+            onBackToStore={backToStore}
+            onOpenSignIn={() => setAuthOpen(true)}
+          />
+        ) : storyPageOpen ? (
+          <OurStoryPage onBackToStore={backToStore} onOpenSellerCenter={openSellerCenter} />
+        ) : shopProfile ? (
+          <SellerShopPage
+            seller={shopProfile}
+            products={products.filter((product) => product.seller.id === shopProfile.id)}
+            onAddToCart={addToCart}
+            onBackToStore={backToStore}
+            onSelectProduct={setSelected}
+          />
+        ) : (
+          <>
+            <HeroSection onSelectProduct={setSelected} />
+            <BenefitsTicker />
+            <ProductCatalog
+              category={category}
+              filteredProducts={filteredProducts}
+              onAddToCart={addToCart}
+              onCategoryChange={setCategory}
+              onClearFilters={() => {
+                setSearch("");
+                setCategory("All");
+              }}
+              onSelectProduct={setSelected}
+            />
+            <StorySection onReadStory={openStoryPage} />
+          </>
+        )}
       </main>
       <SiteFooter />
 
@@ -144,6 +201,7 @@ function App() {
             setSelected(null);
             setCartOpen(true);
           }}
+          onOpenSellerShop={openSellerShop}
         />
       )}
       {checkoutOpen && (

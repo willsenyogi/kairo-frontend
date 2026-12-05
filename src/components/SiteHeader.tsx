@@ -7,6 +7,8 @@ type SiteHeaderProps = {
   cartCount: number;
   onCategoryChange: (category: string) => void;
   onOpenCart: () => void;
+  onOpenSellerCenter: () => void;
+  onOpenStory: () => void;
   onOpenSignIn: () => void;
   onSearchChange: (search: string) => void;
   onSignOut: () => void;
@@ -21,6 +23,8 @@ export function SiteHeader({
   cartCount,
   onCategoryChange,
   onOpenCart,
+  onOpenSellerCenter,
+  onOpenStory,
   onOpenSignIn,
   onSearchChange,
   onSignOut,
@@ -55,8 +59,26 @@ export function SiteHeader({
           <a href="#shop" onClick={closeMobileMenu}>
             Collection
           </a>
-          <a href="#story" onClick={closeMobileMenu}>
+          <a
+            href="#our-story"
+            onClick={(event) => {
+              event.preventDefault();
+              closeMobileMenu();
+              onOpenStory();
+            }}
+          >
             Our story
+          </a>
+          <a
+            href="#seller"
+            className="seller-menu-link"
+            onClick={(event) => {
+              event.preventDefault();
+              closeMobileMenu();
+              onOpenSellerCenter();
+            }}
+          >
+            Sell with us
           </a>
         </nav>
         <div className="header-actions">
@@ -78,7 +100,7 @@ export function SiteHeader({
               ))}
             </select>
           </div>
-          <button className="seller-link">
+          <button className="seller-link" onClick={onOpenSellerCenter}>
             Sell with us <Icon name="arrow" size={16} />
           </button>
           {user ? (

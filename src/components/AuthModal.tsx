@@ -41,9 +41,24 @@ export function AuthModal({ mode, onClose, onSuccess, setMode }: AuthModalProps)
         throw new Error(result.message || result.error || "We couldn’t complete that request.");
       }
       const returned = result.user || result.data || result;
+      const role = returned.role ?? returned.Role;
+      const sellerData = returned.seller ?? returned.Seller;
+      const seller =
+        sellerData && typeof sellerData === "object"
+          ? {
+              id: sellerData.id ?? sellerData.ID,
+              description: sellerData.description ?? sellerData.Description,
+              shipsFrom: sellerData.shipsFrom ?? sellerData.ShipsFrom,
+              reviewsCount: sellerData.reviewsCount ?? sellerData.ReviewsCount,
+              rating: sellerData.rating ?? sellerData.Rating,
+              salesCount: sellerData.salesCount ?? sellerData.SalesCount,
+            }
+          : sellerData;
       onSuccess({
-        name: returned.name || payload.name || payload.email.split("@")[0],
-        email: returned.email || payload.email,
+        name: returned.name || returned.Name || payload.name || payload.email.split("@")[0],
+        email: returned.email || returned.Email || payload.email,
+        ...(role !== undefined ? { role } : {}),
+        ...(seller !== undefined ? { seller } : {}),
       });
     } catch (caught) {
       setError(

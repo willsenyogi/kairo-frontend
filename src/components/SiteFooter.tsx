@@ -13,7 +13,6 @@ export function SiteFooter() {
       <div>
         <a href="#shop">Shop</a>
         <a href="#story">About</a>
-        <a href="#">Instagram</a>
       </div>
     </footer>
   );

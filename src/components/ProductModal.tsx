@@ -1,14 +1,15 @@
 import { useState } from "react";
-import type { Product } from "../types";
+import type { Product, ShopProfile } from "../types";
 import { Icon } from "./Icon";
 
 type ProductModalProps = {
   add: (quantity: number) => void;
   onClose: () => void;
+  onOpenSellerShop: (seller: ShopProfile) => void;
   product: Product;
 };
 
-export function ProductModal({ add, onClose, product }: ProductModalProps) {
+export function ProductModal({ add, onClose, onOpenSellerShop, product }: ProductModalProps) {
   const [image, setImage] = useState(product.image);
   const [quantity, setQuantity] = useState(1);
 
@@ -52,7 +53,13 @@ export function ProductModal({ add, onClose, product }: ProductModalProps) {
             <span>東</span>
             <p>
               <small>MADE &amp; SOLD BY</small>
-              <b>Kairo Studio • Tokyo, JP</b>
+              <button
+                className="seller-profile-link"
+                onClick={() => onOpenSellerShop(product.seller)}
+              >
+                {product.seller.name} <Icon name="arrow" size={14} />
+              </button>
+              <small>{product.seller.shipsFrom}</small>
             </p>
           </div>
           <div className="in-stock">

@@ -1,0 +1,325 @@
+.seller-shop-page {
+  padding: 34px 5vw 100px;
+}
+
+.seller-shop-container {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.seller-shop-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.seller-shop-back svg {
+  transform: rotate(180deg);
+}
+
+.seller-shop-hero {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) minmax(300px, 0.8fr);
+  align-items: center;
+  gap: 35px;
+  padding: 58px 0 75px;
+}
+
+.seller-shop-brand-mark {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  background: white;
+  box-shadow: 5px 5px 0 #bad8ff;
+  color: var(--blue);
+  font: 700 35px "Space Grotesk";
+  transform: rotate(-5deg);
+}
+
+.seller-shop-intro h1 {
+  margin: 0;
+  font: 700 clamp(38px, 5vw, 64px)/1 "Space Grotesk";
+  letter-spacing: -0.06em;
+}
+
+.seller-shop-intro > p {
+  max-width: 520px;
+  margin: 18px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.seller-shop-meta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 23px 0;
+}
+
+.seller-shop-meta > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.seller-shop-meta > span:first-child svg {
+  fill: #ffbd2e;
+  stroke: #ffbd2e;
+}
+
+.seller-shop-meta small {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.seller-shop-meta > i {
+  width: 1px;
+  height: 28px;
+  background: var(--line);
+}
+
+.seller-shop-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.seller-shop-art {
+  position: relative;
+  min-height: 360px;
+  display: grid;
+  place-items: center;
+}
+
+.seller-shop-art > img {
+  position: relative;
+  z-index: 1;
+  width: 85%;
+  height: 330px;
+  border: 2px solid var(--ink);
+  background: #dceffc;
+  box-shadow: 10px 10px 0 var(--ink);
+  object-fit: cover;
+  transform: rotate(1deg);
+}
+
+.seller-shop-art-empty {
+  position: relative;
+  z-index: 1;
+  width: 85%;
+  height: 330px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  background: #dceffc;
+  box-shadow: 10px 10px 0 var(--ink);
+  color: var(--blue);
+  font: 700 100px "Space Grotesk";
+  transform: rotate(1deg);
+}
+
+.seller-shop-halftone {
+  position: absolute;
+  inset: 3% 0 5%;
+  border-radius: 50%;
+  background-image: radial-gradient(var(--ink) 1.1px, transparent 1.1px);
+  background-size: 9px 9px;
+  opacity: 0.13;
+  transform: rotate(-8deg);
+}
+
+.seller-shop-art > span {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 1px;
+  padding: 9px 12px;
+  border: 1px solid var(--ink);
+  background: white;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  transform: rotate(-3deg);
+}
+
+.seller-shop-story {
+  display: grid;
+  grid-template-columns: 1fr 0.8fr;
+  align-items: center;
+  gap: 50px;
+  padding: 50px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.seller-shop-story h2 {
+  max-width: 550px;
+  margin: 0;
+  font: 600 clamp(28px, 3.8vw, 46px)/1.08 "Space Grotesk";
+  letter-spacing: -0.05em;
+}
+
+.seller-shop-story > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.seller-shop-products {
+  padding: 80px 0 90px;
+}
+
+.seller-shop-products-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 25px;
+  margin-bottom: 32px;
+}
+
+.seller-shop-products-heading h2 {
+  margin: 0;
+  font: 700 clamp(32px, 4vw, 50px)/1.05 "Space Grotesk";
+  letter-spacing: -0.055em;
+}
+
+.seller-shop-products-heading > span {
+  padding-bottom: 5px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.13em;
+}
+
+.seller-shop-empty {
+  padding: 60px 20px;
+  border: 1px dashed var(--line);
+  text-align: center;
+}
+
+.seller-shop-empty > span {
+  color: var(--blue);
+  font-size: 38px;
+}
+
+.seller-shop-empty h3 {
+  margin: 8px 0;
+  font: 700 23px "Space Grotesk";
+}
+
+.seller-shop-empty p {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.seller-shop-note {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 25px 30px;
+  border: 1.5px solid var(--ink);
+  background: white;
+  box-shadow: 6px 6px 0 #bad8ff;
+}
+
+.seller-shop-note > span {
+  color: var(--red);
+  font: 700 24px "Space Grotesk";
+}
+
+.seller-shop-note > p {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.seller-shop-note > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  background: transparent;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .seller-shop-hero {
+    grid-template-columns: 65px minmax(0, 1fr) minmax(240px, 0.8fr);
+    gap: 22px;
+  }
+
+  .seller-shop-brand-mark {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+@media (max-width: 760px) {
+  .seller-shop-page {
+    padding: 20px 18px 75px;
+  }
+
+  .seller-shop-hero {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 35px 0 55px;
+  }
+
+  .seller-shop-brand-mark {
+    width: 55px;
+    height: 55px;
+  }
+
+  .seller-shop-art {
+    min-height: 340px;
+  }
+
+  .seller-shop-art > img {
+    height: 300px;
+  }
+
+  .seller-shop-art-empty {
+    height: 300px;
+  }
+
+  .seller-shop-story {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    padding: 38px 0;
+  }
+
+  .seller-shop-products {
+    padding: 60px 0;
+  }
+
+  .seller-shop-note {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px;
+  }
+}

@@ -1,4 +1,5 @@
 import slingImage from "../assets/kairo-sling.png";
+import { kairoStudio } from "./sellers";
 import type { Product } from "../types";
 
 export const products: Product[] = [
@@ -14,6 +15,7 @@ export const products: Product[] = [
     altImage: slingImage,
     description:
       "A compact everyday sling inspired by Tokyo commutes. Water-resistant shell, sculpted back panel, and thoughtful pockets for all your essentials.",
+    seller: kairoStudio,
   },
   {
     id: 2,
@@ -29,6 +31,7 @@ export const products: Product[] = [
       "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=900&q=85",
     description:
       "Immersive over-ear headphones tuned for warm, detailed sound with all-day comfort and a minimal silhouette.",
+    seller: kairoStudio,
   },
   {
     id: 3,
@@ -43,6 +46,7 @@ export const products: Product[] = [
       "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=900&q=85",
     description:
       "A crisp, relaxed overshirt cut from structured cotton. Designed for effortless layering through every season.",
+    seller: kairoStudio,
   },
   {
     id: 4,
@@ -57,6 +61,7 @@ export const products: Product[] = [
       "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=900&q=85",
     description:
       "Hand-finished drinking glasses with soft blue accents, inspired by light moving across still water.",
+    seller: kairoStudio,
   },
   {
     id: 5,
@@ -72,6 +77,7 @@ export const products: Product[] = [
       "https://images.unsplash.com/photo-1594787318286-3d835c1d207f?auto=format&fit=crop&w=900&q=85",
     description:
       "A limited-run character figure made for desks, shelves, and anywhere that needs a little more personality.",
+    seller: kairoStudio,
   },
   {
     id: 6,
@@ -86,5 +92,6 @@ export const products: Product[] = [
       "https://images.unsplash.com/photo-1534281304886-4a0dca1b457d?auto=format&fit=crop&w=900&q=85",
     description:
       "A softly diffused desk light with three warmth settings and an elegant, space-saving profile.",
+    seller: kairoStudio,
   },
 ];
