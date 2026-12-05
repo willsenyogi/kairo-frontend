@@ -43,10 +43,14 @@ export function AuthModal({ mode, onClose, onSuccess, setMode }: AuthModalProps)
       const returned = result.user || result.data || result;
       const role = returned.role ?? returned.Role;
       const sellerData = returned.seller ?? returned.Seller;
+      const id = returned.id ?? returned.ID;
+      const avatarUrl = returned.avatarUrl ?? returned.AvatarURL;
+      const createdAt = returned.createdAt ?? returned.CreatedAt;
       const seller =
         sellerData && typeof sellerData === "object"
           ? {
               id: sellerData.id ?? sellerData.ID,
+              shopName: sellerData.shopName ?? sellerData.ShopName,
               description: sellerData.description ?? sellerData.Description,
               shipsFrom: sellerData.shipsFrom ?? sellerData.ShipsFrom,
               reviewsCount: sellerData.reviewsCount ?? sellerData.ReviewsCount,
@@ -57,6 +61,9 @@ export function AuthModal({ mode, onClose, onSuccess, setMode }: AuthModalProps)
       onSuccess({
         name: returned.name || returned.Name || payload.name || payload.email.split("@")[0],
         email: returned.email || returned.Email || payload.email,
+        ...(typeof id === "number" ? { id } : {}),
+        ...(typeof avatarUrl === "string" ? { avatarUrl } : {}),
+        ...(typeof createdAt === "string" ? { createdAt } : {}),
         ...(role !== undefined ? { role } : {}),
         ...(seller !== undefined ? { seller } : {}),
       });
@@ -124,7 +131,7 @@ export function AuthModal({ mode, onClose, onSuccess, setMode }: AuthModalProps)
           <form onSubmit={submit}>
             {mode === "register" && (
               <label>
-                Name
+                Your Full Name
                 <input name="name" required placeholder="How should we call you?" />
               </label>
             )}

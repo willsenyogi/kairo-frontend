@@ -1,6 +1,13 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { SellerProfile, User } from "../../types";
 import { Icon } from "../../components/Icon";
+import { formatRupiah } from "../../utils/formatRupiah";
+
+type SellerProductPhoto = {
+  id: string;
+  file: File;
+  previewUrl: string;
+};
 
 type SellerListingDraft = {
   id: number;
@@ -9,6 +16,7 @@ type SellerListingDraft = {
   price: number;
   stock: number;
   description: string;
+  photos: SellerProductPhoto[];
 };
 
 type SellerDashboardProps = {
@@ -17,6 +25,8 @@ type SellerDashboardProps = {
 };
 
 const categories = ["Lifestyle", "Apparel", "Tech", "Collectibles"];
+const maxProductPhotos = 8;
+const maxPhotoSize = 10 * 1024 * 1024;
 
 function sellerStats(seller: SellerProfile | null | undefined) {
   return {
@@ -30,11 +40,88 @@ export function SellerDashboardPage({ onBackToStore, user }: SellerDashboardProp
   const [listings, setListings] = useState<SellerListingDraft[]>([]);
   const [formOpen, setFormOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [photos, setPhotos] = useState<SellerProductPhoto[]>([]);
+  const [photoError, setPhotoError] = useState("");
+  const [photoDropActive, setPhotoDropActive] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const photoUrls = useRef(new Set<string>());
 
   const stats = sellerStats(user.seller);
 
+  useEffect(
+    () => () => {
+      photoUrls.current.forEach((url) => URL.revokeObjectURL(url));
+      photoUrls.current.clear();
+    },
+    [],
+  );
+
+  function releasePhoto(photo: SellerProductPhoto) {
+    URL.revokeObjectURL(photo.previewUrl);
+    photoUrls.current.delete(photo.previewUrl);
+  }
+
+  function clearPhotos() {
+    photos.forEach(releasePhoto);
+    setPhotos([]);
+    setPhotoError("");
+    if (photoInputRef.current) photoInputRef.current.value = "";
+  }
+
+  function addPhotos(files: FileList | null) {
+    if (!files?.length) return;
+
+    const remaining = maxProductPhotos - photos.length;
+    const accepted: SellerProductPhoto[] = [];
+    const errors: string[] = [];
+
+    if (remaining <= 0) {
+      setPhotoError(`You can add up to ${maxProductPhotos} photos per product.`);
+      return;
+    }
+
+    Array.from(files).forEach((file) => {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        errors.push(`${file.name}: use a JPG, PNG, or WebP image.`);
+        return;
+      }
+      if (file.size > maxPhotoSize) {
+        errors.push(`${file.name}: images must be 10 MB or smaller.`);
+        return;
+      }
+      if (accepted.length >= remaining) {
+        errors.push(`You can add up to ${maxProductPhotos} photos per product.`);
+        return;
+      }
+
+      const previewUrl = URL.createObjectURL(file);
+      photoUrls.current.add(previewUrl);
+      accepted.push({
+        id: crypto.randomUUID(),
+        file,
+        previewUrl,
+      });
+    });
+
+    if (accepted.length) setPhotos((current) => [...current, ...accepted]);
+    setPhotoError(errors.join(" "));
+  }
+
+  function makeCoverPhoto(photoId: string) {
+    setPhotos((current) => {
+      const selectedPhoto = current.find((photo) => photo.id === photoId);
+      if (!selectedPhoto) return current;
+      return [selectedPhoto, ...current.filter((photo) => photo.id !== photoId)];
+    });
+  }
+
   function addListing(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!photos.length) {
+      setPhotoError("Add at least one product photo before creating this draft.");
+      return;
+    }
+
     const formData = new FormData(event.currentTarget);
     const listing: SellerListingDraft = {
       id: Date.now(),
@@ -43,14 +130,28 @@ export function SellerDashboardPage({ onBackToStore, user }: SellerDashboardProp
       price: Number(formData.get("price")),
       stock: Number(formData.get("stock")),
       description: String(formData.get("description")),
+      photos,
     };
 
     setListings((current) => [listing, ...current]);
     setFormOpen(false);
+    setPhotos([]);
+    setPhotoError("");
+    if (photoInputRef.current) photoInputRef.current.value = "";
     setNotice(
       "Product draft added to this preview. It has not been published or sent to the backend.",
     );
     event.currentTarget.reset();
+  }
+
+  function cancelListing() {
+    clearPhotos();
+    setFormOpen(false);
+  }
+
+  function removeListing(listing: SellerListingDraft) {
+    listing.photos.forEach(releasePhoto);
+    setListings((current) => current.filter((item) => item.id !== listing.id));
   }
 
   return (
@@ -83,8 +184,15 @@ export function SellerDashboardPage({ onBackToStore, user }: SellerDashboardProp
         <div>
           <span className="seller-account-mark">{user.name.slice(0, 1).toUpperCase()}</span>
           <span>
-            <small>SELLER ACCOUNT</small>
+            <small>BUYER / ACCOUNT NAME</small>
             <b>{user.name}</b>
+          </span>
+        </div>
+        <div>
+          <span className="seller-account-mark">店</span>
+          <span>
+            <small>SHOP NAME</small>
+            <b>{user.seller?.shopName || "Shop name not provided"}</b>
           </span>
         </div>
         <span className="seller-status">
@@ -116,7 +224,10 @@ export function SellerDashboardPage({ onBackToStore, user }: SellerDashboardProp
             <span className="section-kicker">YOUR PRODUCT SHELF</span>
             <h2>Listings</h2>
           </div>
-          <button className="primary-btn" onClick={() => setFormOpen((open) => !open)}>
+          <button
+            className="primary-btn"
+            onClick={() => (formOpen ? cancelListing() : setFormOpen(true))}
+          >
             {formOpen ? "Close form" : "Add a product"} <Icon name={formOpen ? "close" : "plus"} />
           </button>
         </div>
@@ -156,15 +267,8 @@ export function SellerDashboardPage({ onBackToStore, user }: SellerDashboardProp
                 </select>
               </label>
               <label className="seller-field">
-                PRICE (USD)
-                <input
-                  name="price"
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  required
-                  placeholder="48.00"
-                />
+                PRICE (IDR)
+                <input name="price" type="number" min="1" step="1" required placeholder="48000" />
               </label>
               <label className="seller-field">
                 STOCK
@@ -180,12 +284,97 @@ export function SellerDashboardPage({ onBackToStore, user }: SellerDashboardProp
                 />
               </label>
             </div>
-            <div className="seller-listing-actions">
-              <button
-                type="button"
-                className="seller-text-button"
-                onClick={() => setFormOpen(false)}
+            <div className="seller-photo-field">
+              <div className="seller-photo-heading">
+                <span>PRODUCT PHOTOS</span>
+                <small>
+                  {photos.length}/{maxProductPhotos} · JPG, PNG, or WebP · up to 10 MB each
+                </small>
+              </div>
+              <div
+                className={`seller-photo-dropzone ${photoDropActive ? "is-active" : ""}`}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  setPhotoDropActive(true);
+                }}
+                onDragLeave={() => setPhotoDropActive(false)}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  setPhotoDropActive(false);
+                  addPhotos(event.dataTransfer.files);
+                }}
               >
+                <input
+                  ref={photoInputRef}
+                  className="seller-photo-input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                  onChange={(event) => {
+                    addPhotos(event.currentTarget.files);
+                    event.currentTarget.value = "";
+                  }}
+                  aria-label="Choose product photos"
+                />
+                <span className="seller-photo-upload-icon">
+                  <Icon name="plus" size={20} />
+                </span>
+                <div>
+                  <b>Drop product photos here</b>
+                  <small>Show the details, materials, and scale of your piece.</small>
+                </div>
+                <button
+                  type="button"
+                  className="seller-photo-choose"
+                  onClick={() => photoInputRef.current?.click()}
+                  disabled={photos.length >= maxProductPhotos}
+                >
+                  Choose photos
+                </button>
+              </div>
+              {photoError && (
+                <p className="seller-form-error" role="alert">
+                  {photoError}
+                </p>
+              )}
+              {photos.length > 0 && (
+                <div className="seller-photo-grid">
+                  {photos.map((photo, index) => (
+                    <div className="seller-photo-preview" key={photo.id}>
+                      <img src={photo.previewUrl} alt={photo.file.name} />
+                      {index === 0 ? (
+                        <span className="seller-photo-cover">COVER</span>
+                      ) : (
+                        <button
+                          className="seller-photo-make-cover"
+                          type="button"
+                          onClick={() => makeCoverPhoto(photo.id)}
+                        >
+                          Make cover
+                        </button>
+                      )}
+                      <button
+                        className="seller-photo-remove"
+                        type="button"
+                        onClick={() => {
+                          releasePhoto(photo);
+                          setPhotos((current) => current.filter((item) => item.id !== photo.id));
+                        }}
+                        aria-label={`Remove ${photo.file.name}`}
+                      >
+                        <Icon name="close" size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <small className="seller-photo-footnote">
+                The cover photo appears first. Photos are previewed in this browser only and are not
+                uploaded or saved to your account yet.
+              </small>
+            </div>
+            <div className="seller-listing-actions">
+              <button type="button" className="seller-text-button" onClick={cancelListing}>
                 Cancel
               </button>
               <button className="primary-btn" type="submit">
@@ -214,11 +403,16 @@ export function SellerDashboardPage({ onBackToStore, user }: SellerDashboardProp
                 {listings.map((listing) => (
                   <tr key={listing.id}>
                     <td>
-                      <b>{listing.name}</b>
-                      <small>{listing.description}</small>
+                      <div className="seller-listing-product">
+                        <img src={listing.photos[0].previewUrl} alt="" />
+                        <div>
+                          <b>{listing.name}</b>
+                          <small>{listing.description}</small>
+                        </div>
+                      </div>
                     </td>
                     <td>{listing.category}</td>
-                    <td>${listing.price.toFixed(2)}</td>
+                    <td>{formatRupiah(listing.price)}</td>
                     <td>{listing.stock}</td>
                     <td>
                       <span className="seller-draft-status">Draft</span>
@@ -226,9 +420,7 @@ export function SellerDashboardPage({ onBackToStore, user }: SellerDashboardProp
                     <td>
                       <button
                         className="seller-remove-button"
-                        onClick={() =>
-                          setListings((current) => current.filter((item) => item.id !== listing.id))
-                        }
+                        onClick={() => removeListing(listing)}
                         aria-label={`Remove ${listing.name} draft`}
                       >
                         <Icon name="trash" size={16} />

@@ -31,7 +31,7 @@ export function SellerShopPage({
           </div>
           <div className="seller-shop-intro">
             <span className="section-kicker">INDEPENDENT MAKER · TOKYO</span>
-            <h1>{seller.name}</h1>
+            <h1>{seller.shopName}</h1>
             <p>{seller.description}</p>
             <div className="seller-shop-meta">
               <span>
@@ -53,7 +53,7 @@ export function SellerShopPage({
             {products[0] ? (
               <img src={products[0].image} alt={products[0].name} />
             ) : (
-              <div className="seller-shop-art-empty" aria-label={`${seller.name} shop mark`}>
+              <div className="seller-shop-art-empty" aria-label={`${seller.shopName} shop mark`}>
                 K
               </div>
             )}
@@ -72,7 +72,7 @@ export function SellerShopPage({
         <section className="seller-shop-products" id="seller-shop-products">
           <div className="seller-shop-products-heading">
             <div>
-              <span className="section-kicker">THE {seller.name.toUpperCase()} EDIT</span>
+              <span className="section-kicker">THE {seller.shopName.toUpperCase()} EDIT</span>
               <h2>Everything in the shop.</h2>
             </div>
             <span>{products.length.toString().padStart(2, "0")} pieces</span>
@@ -93,7 +93,7 @@ export function SellerShopPage({
             <div className="seller-shop-empty">
               <span>〰</span>
               <h3>This shop is getting ready.</h3>
-              <p>Check back soon for pieces from {seller.name}.</p>
+              <p>Check back soon for pieces from {seller.shopName}.</p>
             </div>
           )}
         </section>

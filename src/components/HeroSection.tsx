@@ -1,6 +1,7 @@
 import { products } from "../data/products";
 import { Icon } from "./Icon";
 import type { Product } from "../types";
+import { formatRupiah } from "../utils/formatRupiah";
 
 export function HeroSection({ onSelectProduct }: { onSelectProduct: (product: Product) => void }) {
   const featuredProduct = products[0];
@@ -51,7 +52,7 @@ export function HeroSection({ onSelectProduct }: { onSelectProduct: (product: Pr
               <small>FEATURED DROP</small>
               <b>{featuredProduct.name}</b>
             </span>
-            <span>${featuredProduct.price}</span>
+            <span>{formatRupiah(featuredProduct.price)}</span>
           </button>
         </div>
         <div className="stamp">

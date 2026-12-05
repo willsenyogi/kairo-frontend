@@ -442,6 +442,170 @@
   gap: 0 18px;
 }
 
+.seller-photo-field {
+  margin-top: 20px;
+}
+
+.seller-photo-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.seller-photo-heading small,
+.seller-photo-footnote {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+
+.seller-photo-dropzone {
+  min-height: 116px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px dashed #9aa8bd;
+  background: #f8faff;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease;
+}
+
+.seller-photo-dropzone.is-active {
+  border-color: var(--blue);
+  background: #eaf2ff;
+}
+
+.seller-photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.seller-photo-upload-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ink);
+  background: white;
+  color: var(--blue);
+}
+
+.seller-photo-dropzone > div {
+  min-width: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.seller-photo-dropzone > div b {
+  font: 600 12px "Space Grotesk";
+}
+
+.seller-photo-dropzone > div small {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.seller-photo-choose {
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  border: 1px solid var(--ink);
+  background: white;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.seller-photo-choose:hover:not(:disabled) {
+  background: var(--ink);
+  color: white;
+}
+
+.seller-photo-choose:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.seller-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.seller-photo-preview {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.seller-photo-preview > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.seller-photo-cover,
+.seller-photo-make-cover {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  max-width: calc(100% - 40px);
+  padding: 5px 7px;
+  border: 1px solid var(--ink);
+  background: white;
+  color: var(--ink);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.seller-photo-make-cover {
+  cursor: pointer;
+  letter-spacing: 0;
+}
+
+.seller-photo-make-cover:hover {
+  background: var(--ink);
+  color: white;
+}
+
+.seller-photo-remove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ink);
+  background: white;
+  cursor: pointer;
+}
+
+.seller-photo-footnote {
+  display: block;
+  margin-top: 9px;
+}
+
 .seller-field-wide {
   grid-column: 1 / -1;
 }
@@ -492,6 +656,25 @@
   color: var(--muted);
   font-size: 9px;
   line-height: 1.5;
+}
+
+.seller-listing-product {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.seller-listing-product > img {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  object-fit: cover;
+}
+
+.seller-listing-product > div {
+  min-width: 0;
 }
 
 .seller-draft-status {
@@ -626,6 +809,25 @@
 
   .seller-listing-fields {
     grid-template-columns: 1fr;
+  }
+
+  .seller-photo-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .seller-photo-dropzone {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .seller-photo-dropzone > div {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .seller-photo-choose {
+    margin-left: 54px;
   }
 
   .seller-field-wide {

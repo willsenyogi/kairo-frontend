@@ -11,11 +11,13 @@ import { ProductModal } from "./components/ProductModal";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
 import { StorySection } from "./components/StorySection";
+import { AccountPage } from "./pages/AccountPage";
 import { SellerCenterPage } from "./pages/seller/SellerCenterPage";
 import { OurStoryPage } from "./pages/OurStoryPage";
 import { SellerShopPage } from "./pages/SellerShopPage";
 import { products } from "./data/products";
-import type { AuthMode, CartItem, Product, ShopProfile, User } from "./types";
+import { sampleProductReviews } from "./data/account";
+import type { AuthMode, CartItem, Product, ProductReview, ShopProfile, User } from "./types";
 
 function App() {
   const [category, setCategory] = useState("All");
@@ -29,7 +31,9 @@ function App() {
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [sellerCenterOpen, setSellerCenterOpen] = useState(false);
   const [storyPageOpen, setStoryPageOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [shopProfile, setShopProfile] = useState<ShopProfile | null>(null);
+  const [productReviews, setProductReviews] = useState<ProductReview[]>(sampleProductReviews);
   const [user, setUser] = useState<User | null>(() => {
     try {
       return JSON.parse(localStorage.getItem("kairo-user") || "null");
@@ -81,6 +85,8 @@ function App() {
   function signOut() {
     localStorage.removeItem("kairo-user");
     setUser(null);
+    setAccountOpen(false);
+    setProductReviews(sampleProductReviews);
     setToast("Signed out. See you soon!");
   }
 
@@ -98,6 +104,7 @@ function App() {
   }
 
   function openSellerCenter() {
+    setAccountOpen(false);
     setShopProfile(null);
     setStoryPageOpen(false);
     setSellerCenterOpen(true);
@@ -105,6 +112,7 @@ function App() {
   }
 
   function openStoryPage() {
+    setAccountOpen(false);
     setShopProfile(null);
     setSellerCenterOpen(false);
     setStoryPageOpen(true);
@@ -112,6 +120,7 @@ function App() {
   }
 
   function openSellerShop(seller: ShopProfile) {
+    setAccountOpen(false);
     setSellerCenterOpen(false);
     setStoryPageOpen(false);
     setShopProfile(seller);
@@ -119,7 +128,49 @@ function App() {
     window.scrollTo(0, 0);
   }
 
+  function openAccount() {
+    if (!user) {
+      setAuthOpen(true);
+      return;
+    }
+    setSellerCenterOpen(false);
+    setStoryPageOpen(false);
+    setShopProfile(null);
+    setAccountOpen(true);
+    window.scrollTo(0, 0);
+  }
+
+  function saveAccountProfile(name: string, email: string) {
+    if (!user) throw new Error("Sign in to update your account details.");
+    const updatedUser = { ...user, name, email };
+    try {
+      localStorage.setItem("kairo-user", JSON.stringify(updatedUser));
+    } catch (error) {
+      console.error("Unable to save account details.", error);
+      throw new Error("We couldn't save your account details in this browser.");
+    }
+    setUser(updatedUser);
+  }
+
+  function submitProductReview(productId: number, rating: number, comment: string) {
+    if (!user) return;
+    const userId = user.id ?? 1;
+    setProductReviews((current) => [
+      {
+        id: Date.now(),
+        productId,
+        userId,
+        userName: user.name,
+        rating,
+        comment,
+        createdAt: new Date().toISOString(),
+      },
+      ...current,
+    ]);
+  }
+
   function backToStore() {
+    setAccountOpen(false);
     setSellerCenterOpen(false);
     setStoryPageOpen(false);
     setShopProfile(null);
@@ -133,6 +184,7 @@ function App() {
         cartCount={cartCount}
         onCategoryChange={setCategory}
         onOpenCart={() => setCartOpen(true)}
+        onOpenAccount={openAccount}
         onOpenSellerCenter={openSellerCenter}
         onOpenStory={openStoryPage}
         onOpenSignIn={() => setAuthOpen(true)}
@@ -142,7 +194,16 @@ function App() {
         user={user}
       />
       <main>
-        {sellerCenterOpen ? (
+        {accountOpen && user ? (
+          <AccountPage
+            user={user}
+            products={products}
+            productReviews={productReviews}
+            onBackToStore={backToStore}
+            onSaveProfile={saveAccountProfile}
+            onSubmitReview={submitProductReview}
+          />
+        ) : sellerCenterOpen ? (
           <SellerCenterPage
             user={user}
             onBackToStore={backToStore}
@@ -195,6 +256,9 @@ function App() {
       {selected && (
         <ProductModal
           product={selected}
+          reviews={productReviews
+            .filter((review) => review.productId === selected.id)
+            .sort((left, right) => right.createdAt.localeCompare(left.createdAt))}
           onClose={() => setSelected(null)}
           add={(quantity) => {
             addToCart(selected, quantity);

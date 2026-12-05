@@ -1,15 +1,24 @@
 import { useState } from "react";
-import type { Product, ShopProfile } from "../types";
+import type { Product, ProductReview, ShopProfile } from "../types";
+import { formatRupiah } from "../utils/formatRupiah";
 import { Icon } from "./Icon";
+import "./ProductReviews.css";
 
 type ProductModalProps = {
   add: (quantity: number) => void;
   onClose: () => void;
   onOpenSellerShop: (seller: ShopProfile) => void;
   product: Product;
+  reviews: ProductReview[];
 };
 
-export function ProductModal({ add, onClose, onOpenSellerShop, product }: ProductModalProps) {
+export function ProductModal({
+  add,
+  onClose,
+  onOpenSellerShop,
+  product,
+  reviews,
+}: ProductModalProps) {
   const [image, setImage] = useState(product.image);
   const [quantity, setQuantity] = useState(1);
 
@@ -47,7 +56,7 @@ export function ProductModal({ add, onClose, onOpenSellerShop, product }: Produc
             </span>
             <u>{product.reviews} customer stories</u>
           </div>
-          <strong className="detail-price">${product.price}</strong>
+          <strong className="detail-price">{formatRupiah(product.price)}</strong>
           <p className="detail-description">{product.description}</p>
           <div className="seller-badge">
             <span>東</span>
@@ -57,7 +66,7 @@ export function ProductModal({ add, onClose, onOpenSellerShop, product }: Produc
                 className="seller-profile-link"
                 onClick={() => onOpenSellerShop(product.seller)}
               >
-                {product.seller.name} <Icon name="arrow" size={14} />
+                {product.seller.shopName} <Icon name="arrow" size={14} />
               </button>
               <small>{product.seller.shipsFrom}</small>
             </p>
@@ -93,15 +102,58 @@ export function ProductModal({ add, onClose, onOpenSellerShop, product }: Produc
             </label>
           </div>
           <button className="primary-btn full" onClick={() => add(quantity)}>
-            Add to bag — ${(product.price * quantity).toFixed(2)} <Icon name="arrow" />
+            Add to bag — {formatRupiah(product.price * quantity)} <Icon name="arrow" />
           </button>
-          <div className="review-bubble">
-            <span>“</span>
-            <p>
-              Beautifully made and even better in person. It has become part of my everyday routine.
-              <small>— Mina K. · Verified buyer</small>
-            </p>
-          </div>
+          <details className="product-review-section">
+            <summary>
+              <span>
+                <b>Customer reviews</b>
+                <small>
+                  {product.reviews} customer stories · {reviews.length} shown
+                </small>
+              </span>
+              <span className="product-review-average">
+                <Icon name="star" size={14} /> {product.rating}
+                <span className="product-review-chevron">
+                  <Icon name="arrow" size={15} />
+                </span>
+              </span>
+            </summary>
+            <div className="product-review-list">
+              {reviews.length ? (
+                reviews.map((review) => {
+                  const rating = Math.max(0, Math.min(5, Math.round(review.rating)));
+                  return (
+                    <article className="product-review-item" key={review.id}>
+                      <div className="product-review-item-heading">
+                        <div>
+                          <b>{review.userName}</b>
+                          <small>
+                            {new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(
+                              new Date(review.createdAt),
+                            )}
+                          </small>
+                        </div>
+                        <span
+                          className="product-review-stars"
+                          aria-label={`${rating} out of 5 stars`}
+                        >
+                          {"★".repeat(rating)}
+                          {"☆".repeat(5 - rating)}
+                        </span>
+                      </div>
+                      {review.comment && <p>{review.comment}</p>}
+                    </article>
+                  );
+                })
+              ) : (
+                <p className="product-review-empty">No written reviews for this piece yet.</p>
+              )}
+              <p className="product-review-note">
+                Reviews are sample data until the product review API is connected.
+              </p>
+            </div>
+          </details>
         </div>
       </div>
     </div>

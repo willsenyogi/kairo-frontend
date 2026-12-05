@@ -3,6 +3,7 @@ import type { User } from "../../types";
 import { Icon } from "../../components/Icon";
 
 type SellerDraft = {
+  shopName: string;
   description: string;
   shipsFrom: string;
 };
@@ -16,7 +17,11 @@ type SellerOnboardingProps = {
 const draftStorageKey = "kairo-seller-onboarding-draft";
 
 export function SellerOnboardingPage({ onBackToStore, onOpenSignIn, user }: SellerOnboardingProps) {
-  const [draft, setDraft] = useState<SellerDraft>({ description: "", shipsFrom: "" });
+  const [draft, setDraft] = useState<SellerDraft>({
+    shopName: "",
+    description: "",
+    shipsFrom: "",
+  });
   const [message, setMessage] = useState("");
   const [storageError, setStorageError] = useState("");
 
@@ -37,7 +42,12 @@ export function SellerOnboardingPage({ onBackToStore, onOpenSignIn, user }: Sell
         throw new Error("Saved seller draft has an invalid format.");
       }
 
-      setDraft({ description: parsed.description, shipsFrom: parsed.shipsFrom });
+      const shopName = "shopName" in parsed ? parsed.shopName : "";
+      if (typeof shopName !== "string") {
+        throw new Error("Saved seller draft has an invalid shop name.");
+      }
+
+      setDraft({ shopName, description: parsed.description, shipsFrom: parsed.shipsFrom });
       setMessage("Your saved draft has been restored.");
     } catch (error) {
       console.error("Unable to load seller onboarding draft.", error);
@@ -105,7 +115,7 @@ export function SellerOnboardingPage({ onBackToStore, onOpenSignIn, user }: Sell
               <b>{user ? user.name : "Connect your KAIRO account"}</b>
               <small>
                 {user
-                  ? user.email
+                  ? `Buyer/account name · ${user.email}`
                   : "Sign in or create an account before activating your seller profile."}
               </small>
             </div>
@@ -115,6 +125,21 @@ export function SellerOnboardingPage({ onBackToStore, onOpenSignIn, user }: Sell
               </button>
             )}
           </div>
+
+          <label className="seller-field">
+            SHOP NAME
+            <input
+              value={draft.shopName}
+              onChange={(event) => {
+                setDraft((current) => ({ ...current, shopName: event.target.value }));
+                setMessage("");
+              }}
+              maxLength={100}
+              required
+              placeholder="e.g. Kairo Studio"
+            />
+            <small>This public name is separate from your personal buyer/account name.</small>
+          </label>
 
           <label className="seller-field">
             YOUR SHOP STORY

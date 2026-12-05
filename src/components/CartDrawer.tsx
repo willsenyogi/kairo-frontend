@@ -1,4 +1,5 @@
 import type { CartItem } from "../types";
+import { formatRupiah } from "../utils/formatRupiah";
 import { Icon } from "./Icon";
 
 type CartDrawerProps = {
@@ -42,7 +43,7 @@ export function CartDrawer({
                 <div className="cart-item-info">
                   <span>{product.category}</span>
                   <h3>{product.name}</h3>
-                  <strong>${product.price}</strong>
+                  <strong>{formatRupiah(product.price)}</strong>
                   <div className="qty-control">
                     <button
                       onClick={() => updateQty(product.id, -1)}
@@ -81,7 +82,7 @@ export function CartDrawer({
           <div className="cart-summary">
             <div>
               <span>Subtotal</span>
-              <strong>${subtotal.toFixed(2)}</strong>
+              <strong>{formatRupiah(subtotal)}</strong>
             </div>
             <p>Shipping calculated at checkout</p>
             <button className="primary-btn full" onClick={checkout}>

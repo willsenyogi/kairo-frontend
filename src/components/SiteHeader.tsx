@@ -7,6 +7,7 @@ type SiteHeaderProps = {
   cartCount: number;
   onCategoryChange: (category: string) => void;
   onOpenCart: () => void;
+  onOpenAccount: () => void;
   onOpenSellerCenter: () => void;
   onOpenStory: () => void;
   onOpenSignIn: () => void;
@@ -23,6 +24,7 @@ export function SiteHeader({
   cartCount,
   onCategoryChange,
   onOpenCart,
+  onOpenAccount,
   onOpenSellerCenter,
   onOpenStory,
   onOpenSignIn,
@@ -105,9 +107,17 @@ export function SiteHeader({
           </button>
           {user ? (
             <div className="user-menu">
-              <span className="avatar">{user.name.slice(0, 1).toUpperCase()}</span>
-              <span className="user-name">{user.name.split(" ")[0]}</span>
-              <button onClick={onSignOut}>Logout</button>
+              <button
+                className="user-account-link"
+                onClick={onOpenAccount}
+                aria-label="Open My account"
+              >
+                <span className="avatar">{user.name.slice(0, 1).toUpperCase()}</span>
+                <span className="user-name">My account</span>
+              </button>
+              <button className="logout-button" onClick={onSignOut}>
+                Logout
+              </button>
             </div>
           ) : (
             <button className="icon-btn" onClick={onOpenSignIn} aria-label="Sign in">

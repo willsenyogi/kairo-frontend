@@ -1,10 +1,65 @@
 export type ShopProfile = {
   id: number;
-  name: string;
+  shopName: string;
   description: string;
   shipsFrom: string;
   rating: number;
   reviewsCount: number;
+};
+
+export type OrderStatus = 1 | 2 | 3 | 4;
+
+export type AccountAddress = {
+  id: number;
+  userId: number;
+  label: string;
+  street: string;
+  cityId: number;
+  cityName: string;
+  zipCode: string;
+};
+
+export type OrderItem = {
+  id: number;
+  product: Product;
+  unitPrice: number;
+  quantity: number;
+  totalPrice: number;
+};
+
+export type OrderPayment = {
+  amount: number;
+  method: { id: number; name: string };
+  status: string;
+  transactionId: string;
+  paymentDate: string;
+};
+
+export type AccountOrder = {
+  id: number;
+  userId: number;
+  sellerId: number;
+  status: OrderStatus;
+  subTotal: number;
+  shippingCost: number;
+  tax: number;
+  total: number;
+  shippingAddressId: number;
+  shippingAddress: AccountAddress;
+  transactionId: string;
+  createdAt: string;
+  orderDetails: OrderItem[];
+  payment: OrderPayment;
+};
+
+export type ProductReview = {
+  id: number;
+  productId: number;
+  userId: number;
+  userName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
 };
 
 export type Product = {
@@ -24,6 +79,7 @@ export type Product = {
 export type CartItem = { product: Product; qty: number };
 export type SellerProfile = {
   id?: number;
+  shopName?: string;
   description?: string;
   shipsFrom?: number | { id?: number; name?: string };
   reviewsCount?: number;
@@ -31,8 +87,11 @@ export type SellerProfile = {
   salesCount?: number;
 };
 export type User = {
+  id?: number;
   name: string;
   email: string;
+  avatarUrl?: string;
+  createdAt?: string;
   role?: number | string;
   seller?: SellerProfile | null;
 };

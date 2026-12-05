@@ -1,4 +1,5 @@
 import type { Product } from "../types";
+import { formatRupiah } from "../utils/formatRupiah";
 import { Icon } from "./Icon";
 
 type ProductCardProps = {
@@ -33,7 +34,7 @@ export function ProductCard({ index, onAddToCart, onSelect, product }: ProductCa
           {product.name}
         </button>
         <div className="product-bottom">
-          <strong>${product.price}</strong>
+          <strong>{formatRupiah(product.price)}</strong>
           <button onClick={() => onAddToCart(product)} aria-label={`Add ${product.name} to cart`}>
             <Icon name="plus" size={18} /> Add
           </button>

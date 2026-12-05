@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { CartItem } from "../types";
+import { formatRupiah } from "../utils/formatRupiah";
 import { Icon } from "./Icon";
 
 type CheckoutProps = {
@@ -103,13 +104,13 @@ export function Checkout({ cart, onClose, onConfirm, subtotal }: CheckoutProps) 
                   <b>{item.product.name}</b>
                   <small>Qty {item.qty}</small>
                 </p>
-                <strong>${item.product.price * item.qty}</strong>
+                <strong>{formatRupiah(item.product.price * item.qty)}</strong>
               </div>
             ))}
             <div className="totals">
               <p>
                 <span>Subtotal</span>
-                <span>${subtotal.toFixed(2)}</span>
+                <span>{formatRupiah(subtotal)}</span>
               </p>
               <p>
                 <span>Shipping</span>
@@ -117,7 +118,7 @@ export function Checkout({ cart, onClose, onConfirm, subtotal }: CheckoutProps) 
               </p>
               <p className="total">
                 <b>Total</b>
-                <b>${subtotal.toFixed(2)}</b>
+                <b>{formatRupiah(subtotal)}</b>
               </p>
             </div>
             <button className="primary-btn full" type="submit">
